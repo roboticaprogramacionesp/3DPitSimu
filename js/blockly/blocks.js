@@ -9634,6 +9634,87 @@ Blockly.defineBlocksWithJsonArray([
     tooltip: "Brillo 0–100%.",
   },
 
+  // ── NeoPixel de tamaño libre (16x16, 8x32, 32x32...) + dibujo a color ──
+  // Portado de AppBlock3 (static/display_image_blocks.js) -- mismo
+  // esquema de bloque/mutación que allá (atributos w/h/data), para que
+  // un .xml armado en AppBlock3 (ej. el tutorial de matriz 16x16) se
+  // pueda abrir tal cual acá. A diferencia de neopixel_init_5x5/8x8
+  // (tamaño fijo), este admite cualquier ancho x alto -- NeoMatrix
+  // (components_wasm/libs/np.py) ya los soporta, solo faltaba el
+  // bloque. El editor visual del dibujo (miniatura -> clic -> ventana
+  // modal) vive en neopixelImageEditor.js, NO en el iframe+herramienta
+  // aparte que usa AppBlock3 (esa infraestructura no existe acá).
+  {
+    type: "neopixel_matrix_init",
+    message0: "%1 %2 iniciar matriz NeoPixel pin %3 ancho %4 alto %5 orden %6 rotación %7",
+    args0: [
+      { type: "field_input", name: "NAME", text: "matriz" },
+      {
+        type: "field_image",
+        src: "js/blockly/img/neopixel8x8.svg",
+        width: 50,
+        height: 50,
+        alt: "NEOPIXEL",
+      },
+      {
+        type: "field_dropdown",
+        name: "PIN",
+        options: [
+          ["0", "0"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"],
+          ["12", "12"], ["13", "13"], ["14", "14"], ["15", "15"], ["16", "16"],
+          ["17", "17"], ["18", "18"], ["19", "19"], ["21 SDA", "21"], ["22 SCL", "22"],
+          ["23", "23"], ["25", "25"], ["26", "26"], ["27", "27"], ["32", "32"],
+          ["33", "33"], ["34", "34"], ["35", "35"], ["36", "36"], ["39", "39"],
+        ],
+      },
+      { type: "field_number", name: "W", value: 16, min: 1, max: 128, precision: 1 },
+      { type: "field_number", name: "H", value: 16, min: 1, max: 128, precision: 1 },
+      {
+        type: "field_dropdown",
+        name: "LAYOUT",
+        options: [
+          ["Horizontal →", "0"],
+          ["Horizontal ZigZag ↔", "1"],
+          ["Vertical ↓", "2"],
+          ["Vertical ZigZag ↕", "3"],
+        ],
+      },
+      {
+        type: "field_dropdown",
+        name: "ROT",
+        options: [
+          ["0°", "0"],
+          ["90°", "90"],
+          ["180°", "180"],
+          ["270°", "270"],
+        ],
+      },
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    colour: "#26A69A",
+    tooltip:
+      "Matriz NeoPixel de cualquier tamaño (4×4, 16×16, 8×32, 32×32...). " +
+      "Si los LEDs van en zigzag, elegí el orden ZigZag.",
+  },
+  {
+    type: "neopixel_image",
+    message0: "%1 dibujar imagen x %2 y %3",
+    args0: [
+      { type: "field_input", name: "NAME", text: "matriz" },
+      { type: "input_value", name: "X", check: "Number" },
+      { type: "input_value", name: "Y", check: "Number" },
+    ],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
+    colour: "#26A69A",
+    tooltip:
+      "Dibuja una imagen a colores en la matriz NeoPixel. Tocá la miniatura para " +
+      "editarla. Después usá 'mostrar' para que se vea en los LEDs.",
+    mutator: "neopixel_image_ext",
+  },
+
   {
     type: "points",
     message0: "puntos (x,y) %1",

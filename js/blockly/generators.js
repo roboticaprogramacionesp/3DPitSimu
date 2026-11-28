@@ -3779,6 +3779,31 @@ Blockly.Python["neopixel_blit"] = function (block) {
   return `${name}.blit(${buf},${x},${y})\n`;
 };
 
+// ── NeoPixel de tamaño libre -- ver el comentario grande en blocks.js
+// junto a "neopixel_matrix_init"/"neopixel_image" (portado de AppBlock3,
+// static/display_image_blocks.js, mismo código generado).
+Blockly.Python["neopixel_matrix_init"] = function (block) {
+  Blockly.Python.definitions_["neomatrix_import"] = "from np import NeoMatrix";
+  const name = block.getFieldValue("NAME");
+  const pin = block.getFieldValue("PIN");
+  const w = block.getFieldValue("W");
+  const h = block.getFieldValue("H");
+  const layout = block.getFieldValue("LAYOUT");
+  const rot = block.getFieldValue("ROT");
+  return `${name}=NeoMatrix(${pin},${w},${h},layout=${layout},rotation=${rot})\n`;
+};
+
+Blockly.Python["neopixel_image"] = function (block) {
+  Blockly.Python.definitions_["import_framebuf"] = "import framebuf";
+  const name = block.getFieldValue("NAME");
+  const x = Blockly.Python.valueToCode(block, "X", Blockly.Python.ORDER_NONE) || 0;
+  const y = Blockly.Python.valueToCode(block, "Y", Blockly.Python.ORDER_NONE) || 0;
+  return (
+    `${name}.blit(framebuf.FrameBuffer(bytearray(bytes.fromhex('${block.imgData_}')), ` +
+    `${block.imgW_}, ${block.imgH_}, framebuf.RGB565), ${x}, ${y})\n`
+  );
+};
+
 Blockly.Python["neopixel_ellipse"] = function (block) {
   const name = block.getFieldValue("NAME");
 
