@@ -69,6 +69,19 @@ class PropertyPanel {
     }
 
 
+    //------------------------------------------------------
+    // ¿Está bloqueada la edición estructural? (simulación corriendo) --
+    // mismo criterio que WireManager.locked. Sin esto, con la
+    // simulación corriendo se podía seguir moviendo/rotando/espejando/
+    // borrando un componente desde ESTE panel aunque el arrastre en el
+    // lienzo (DragManager) ya lo bloqueara -- reportado en vivo
+    // probando el tutorial de NeoPixel.
+    //------------------------------------------------------
+
+    get locked() {
+        return !!this.simulator.isRunning;
+    }
+
     // ====================================================
 
     // Eventos
@@ -207,6 +220,23 @@ class PropertyPanel {
 
         });
 
+        // Re-pintar el panel abierto al arrancar/parar la simulación,
+        // para que los campos se deshabiliten/habiliten en el momento
+        // (sin esto, un panel ya abierto ANTES de darle a "Simular"
+        // seguía mostrando los campos editables hasta que se
+        // reseleccionaba el componente).
+        this.simulator.eventBus.on("simulation:started", () => this._refreshForLockState());
+        this.simulator.eventBus.on("simulation:stopped", () => this._refreshForLockState());
+
+    }
+
+    _refreshForLockState() {
+        if (this.current) {
+            this.show(this.current);
+        } else if (this.currentWireId) {
+            const wire = this.simulator.wireManager.wires.find(w => w.id === this.currentWireId);
+            if (wire) this._renderWire(wire);
+        }
     }
 
 
@@ -774,6 +804,14 @@ class PropertyPanel {
 
     _renderCommonProperties(component) {
 
+        // Con la simulación corriendo, mover/rotar/espejar/borrar un
+        // componente desde acá queda tan prohibido como arrastrarlo en
+        // el lienzo (ver DragManager.startDrag -- misma razón: el
+        // circuito ya está "congelado" en SignalEngine, cambiarlo a
+        // mitad de una corrida deja netlist/posiciones desincronizados
+        // del firmware que ya está corriendo).
+        const locked = this.locked;
+
 
         // Nombre
 
@@ -801,7 +839,7 @@ class PropertyPanel {
 
             this.simulator.wireManager.renderAll();
 
-        }));
+        }, locked));
 
         posRow.appendChild(this._makeNumberField("Y", component.y, (val) => {
 
@@ -809,7 +847,7 @@ class PropertyPanel {
 
             this.simulator.wireManager.renderAll();
 
-        }));
+        }, locked));
 
         this.content.appendChild(posRow);
 
@@ -824,7 +862,7 @@ class PropertyPanel {
 
             this.simulator.selectionManager.renderHighlight();
 
-        }, "number");
+        }, "number", locked);
 
 
         // Espejo horizontal
@@ -836,6 +874,10 @@ class PropertyPanel {
         flipBtn.textContent = component.flipX ? "⟺ Espejo: ON" : "⟺ Espejo: OFF";
 
         flipBtn.classList.toggle("active", !!component.flipX);
+
+        flipBtn.disabled = locked;
+
+        flipBtn.title = locked ? "No se puede espejar mientras la simulación está corriendo" : "";
 
         flipBtn.addEventListener("click", () => {
 
@@ -899,6 +941,10 @@ class PropertyPanel {
         delBtn.className = "property-delete-btn";
 
         delBtn.textContent = "Eliminar componente";
+
+        delBtn.disabled = locked;
+
+        delBtn.title = locked ? "No se puede eliminar mientras la simulación está corriendo" : "";
 
         delBtn.addEventListener("click", () => {
 
@@ -970,7 +1016,7 @@ class PropertyPanel {
     }
 
 
-    _appendEditableField(label, value, onChange, type = "text") {
+    _appendEditableField(label, value, onChange, type = "text", disabled = false) {
 
 
         const wrap = document.createElement("div");
@@ -989,6 +1035,8 @@ class PropertyPanel {
 
         input.value = value;
 
+        input.disabled = disabled;
+
         input.addEventListener("change", () => onChange(input.value));
 
 
@@ -1005,7 +1053,7 @@ class PropertyPanel {
     }
 
 
-    _makeNumberField(label, value, onChange) {
+    _makeNumberField(label, value, onChange, disabled = false) {
 
 
         const wrap = document.createElement("div");
@@ -1023,6 +1071,8 @@ class PropertyPanel {
         input.type  = "number";
 
         input.value = Math.round(value);
+
+        input.disabled = disabled;
 
         input.addEventListener("change", () => onChange(parseFloat(input.value) || 0));
 

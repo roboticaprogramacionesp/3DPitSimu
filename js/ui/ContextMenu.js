@@ -318,18 +318,28 @@ class ContextMenu {
 
     showComponentMenu(component, x, y) {
 
-        const isLocked = component.locked;
+        const isLocked  = component.locked;
+        // Con la simulación corriendo, el circuito ya quedó "congelado"
+        // en SignalEngine -- girar/voltear/duplicar/borrar desde acá
+        // quedan tan prohibidos como arrastrar en el lienzo (ver
+        // DragManager.startDrag + los guards agregados en
+        // rotateBy/flip/duplicate/pasteAt de acá arriba). Mostrarlos
+        // deshabilitados (en vez de dejarlos aparentar que andan y no
+        // hacer nada al clickear) es lo que faltaba -- reportado en
+        // vivo probando el tutorial de NeoPixel.
+        const isRunning = this.simulator.isRunning;
 
         const items = [
             {
                 label: "Girar",
+                disabled: isRunning,
                 submenu: [
                     { label: "90° a la derecha", action: () => this.rotateBy(component, 90) },
                     { label: "90° a la izquierda", action: () => this.rotateBy(component, -90) },
                     { label: "180°", action: () => this.rotateBy(component, 180) },
                 ]
             },
-            { label: "Voltear horizontal", action: () => this.flip(component) },
+            { label: "Voltear horizontal", disabled: isRunning, action: () => this.flip(component) },
             "separator",
             {
                 label: "Aumentar y disminuir",
@@ -349,8 +359,8 @@ class ContextMenu {
             },
             "separator",
             { label: "Copiar", shortcut: "Ctrl+C", action: () => this.copy(component) },
-            { label: "Duplicar", shortcut: "Ctrl+D", action: () => this.duplicate(component) },
-            { label: "Borrar", shortcut: "Del", disabled: isLocked, action: () => this.simulator.deleteSelection() },
+            { label: "Duplicar", shortcut: "Ctrl+D", disabled: isRunning, action: () => this.duplicate(component) },
+            { label: "Borrar", shortcut: "Del", disabled: isLocked || isRunning, action: () => this.simulator.deleteSelection() },
         ];
 
         this.buildMenu(items, x, y);
@@ -474,6 +484,14 @@ class ContextMenu {
 
     rotateBy(component, deltaDeg) {
 
+        // Mismo bloqueo que DragManager/PropertyPanel durante la
+        // simulación -- este método es también el que dispara "Girar"
+        // del menú de clic derecho, así que sin este guard se podía
+        // seguir rotando un componente por ese camino aunque arrastrarlo
+        // ya estuviera bloqueado (reportado en vivo probando el
+        // tutorial de NeoPixel).
+        if (this.simulator.isRunning) return;
+
         const before = component.rotation;
         const after  = ((before + deltaDeg) % 360 + 360) % 360;
 
@@ -488,6 +506,8 @@ class ContextMenu {
     }
 
     flip(component) {
+
+        if (this.simulator.isRunning) return; // ver el comentario en rotateBy()
 
         const before = !!component.flipX;
         const after  = !before;
@@ -559,6 +579,11 @@ class ContextMenu {
 
     async duplicate(component) {
 
+        // Agregar un componente nuevo a mitad de una corrida también
+        // desincroniza el netlist que SignalEngine ya armó al arrancar
+        // -- mismo criterio que rotateBy()/flip() de acá arriba.
+        if (this.simulator.isRunning) return;
+
         this.copy(component);
         await this.createFromClipboard(component.x + 30, component.y + 30);
 
@@ -566,7 +591,7 @@ class ContextMenu {
 
     async pasteAt(clientX, clientY) {
 
-        if (!this.clipboard) return;
+        if (!this.clipboard || this.simulator.isRunning) return; // ver el comentario en duplicate()
 
         const point = Utils.getCanvasPoint(this.simulator.componentLayer, clientX, clientY);
 

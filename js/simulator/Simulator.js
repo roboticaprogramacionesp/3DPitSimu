@@ -653,6 +653,14 @@ class Simulator {
 
     deleteSelection() {
 
+        // Bloqueado por completo mientras la simulación está corriendo
+        // -- mismo criterio que WireManager/DragManager/PropertyPanel.
+        // Sin esto, la tecla Supr/Backspace (Toolbar.js) podía seguir
+        // borrando componentes/cables a mitad de una corrida aunque
+        // arrastrarlos/editarlos ya estuviera bloqueado por esos otros
+        // caminos (reportado en vivo probando el tutorial de NeoPixel).
+        if (this.isRunning) return;
+
         // Prioridad 1: si hay un codo de cable seleccionado, borramos solo eso.
         const selectedPoint = this.wireManager.selectedPoint;
 
