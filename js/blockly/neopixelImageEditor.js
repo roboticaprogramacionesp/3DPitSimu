@@ -226,10 +226,21 @@
 
     overlay = document.createElement("div");
     overlay.id = "neopixelImageEditorOverlay";
+    // BUG REAL reportado en vivo ("doy clic en Guardar/Cancelar y no
+    // hace nada"): acá el "display: flex" quedaba FIJO en el estilo
+    // inline -- un estilo inline le gana SIEMPRE a la regla por
+    // defecto "[hidden] { display:none }" del navegador, asi que poner
+    // overlay.hidden = true en close() NUNCA ocultaba nada de verdad
+    // (confirmado en vivo: getComputedStyle().display seguia en
+    // "flex" después de cerrar). El modal quedaba tapando toda la
+    // pantalla para siempre, así que cualquier clic de ahí en más
+    // parecía "no hacer nada". display/alineación ahora se controlan
+    // a mano en open()/close(), nunca quedan fijos en el estilo base.
     overlay.style.cssText = `
       position: fixed; inset: 0; z-index: 10000;
       background: rgba(0,0,0,0.6);
-      display: flex; align-items: center; justify-content: center;
+      align-items: center; justify-content: center;
+      display: none;
     `;
 
     const dialog = document.createElement("div");
@@ -345,9 +356,20 @@
     dialog.appendChild(canvasWrap);
     ctx = canvas.getContext("2d");
 
+    // BUG REAL reportado en vivo ("doy clic en Guardar/Cancelar y no
+    // hace nada"): con canvas.setPointerCapture(), si el ultimo trazo
+    // del dibujo termina arrastrando el mouse HASTA el boton Guardar/
+    // Cancelar y soltando ahi mismo (un solo gesto, sin soltar antes
+    // dentro del lienzo -- lo mas natural al terminar de dibujar), el
+    // navegador manda el pointerup/click de ESE gesto al lienzo (que
+    // tiene la captura), nunca al boton -- el clic se "pierde".
+    // Reproducido con Playwright: mousedown en el lienzo -> arrastrar
+    // hasta Guardar -> soltar ahi -> el modal NO se cierra. No hace
+    // falta pointer capture acá: pointerleave (más abajo) ya corta el
+    // dibujo en cuanto el cursor sale del lienzo, que es exactamente
+    // el comportamiento que se quiere (no seguir pintando afuera).
     canvas.addEventListener("pointerdown", (e) => {
       painting = true;
-      canvas.setPointerCapture(e.pointerId);
       paintAt(e);
     });
     canvas.addEventListener("pointermove", (e) => {
@@ -454,10 +476,14 @@
 
     redraw();
     overlay.hidden = false;
+    overlay.style.display = "flex";
   }
 
   function close() {
-    if (overlay) overlay.hidden = true;
+    if (overlay) {
+      overlay.hidden = true;
+      overlay.style.display = "none";
+    }
     currentBlock = null;
   }
 
