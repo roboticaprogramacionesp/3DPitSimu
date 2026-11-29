@@ -69,7 +69,7 @@
       "id": "wire_392simk",
       "from": {
         "componentId": "esp32_wroom_t6tppxw",
-        "pinId": "3v3"
+        "pinId": "5v_1"
       },
       "to": {
         "componentId": "neopixel_matrix_847fpm5",

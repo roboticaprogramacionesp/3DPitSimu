@@ -81,7 +81,7 @@
       },
       "to": {
         "componentId": "esp32_wroom_matrix01",
-        "pinId": "3v3"
+        "pinId": "5v_1"
       },
       "points": [
         {

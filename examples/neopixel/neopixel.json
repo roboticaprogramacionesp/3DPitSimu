@@ -94,7 +94,7 @@
       },
       "to": {
         "componentId": "esp32_wroom_ottcqls",
-        "pinId": "3v3"
+        "pinId": "5v_1"
       },
       "points": [
         {

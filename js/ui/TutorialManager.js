@@ -486,13 +486,13 @@ class TutorialManager {
                 },
                 {
                     title: "Paso 5 — Conecta la alimentación",
-                    text: "Conecta un pin de 3V3 de la ESP32 al VCC del anillo.",
+                    text: "Conecta un pin de 5V de la ESP32 al VCC del anillo -- el NeoPixel necesita 5V de verdad (no 3V3) para que los colores salgan bien en una placa real.",
                     highlight: (tm) => tm.highlightPins([
-                        { type: "esp32_wroom", match: (p) => p.id === "3v3" },
+                        { type: "esp32_wroom", match: (p) => p.id === "5v_1" || p.id === "5v_2" },
                         { type: "neopixel_ring", match: (p) => p.id === "vcc" },
                     ]),
                     isDone: (tm) => tm.hasWireBetween(
-                        (pin) => pin.id === "3v3",
+                        (pin) => pin.id === "5v_1" || pin.id === "5v_2",
                         (comp, pin) => comp.type === "neopixel_ring" && pin.id === "vcc",
                     ),
                 },
@@ -1009,13 +1009,13 @@ class TutorialManager {
                 },
                 {
                     title: "Paso 5 — Conecta la alimentación",
-                    text: "Conecta un pin de 3V3 de la ESP32 al VCC de la matriz.",
+                    text: "Conecta un pin de 5V de la ESP32 al VCC de la matriz -- el NeoPixel necesita 5V de verdad (no 3V3) para que los colores salgan bien en una placa real.",
                     highlight: (tm) => tm.highlightPins([
-                        { type: "esp32_wroom", match: (p) => p.id === "3v3" },
+                        { type: "esp32_wroom", match: (p) => p.id === "5v_1" || p.id === "5v_2" },
                         { type: "neopixel_matrix", match: (p) => p.id === "vcc" },
                     ]),
                     isDone: (tm) => tm.hasWireBetween(
-                        (pin) => pin.id === "3v3",
+                        (pin) => pin.id === "5v_1" || pin.id === "5v_2",
                         (comp, pin) => comp.type === "neopixel_matrix" && pin.id === "vcc",
                     ),
                 },
