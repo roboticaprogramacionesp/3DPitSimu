@@ -95,7 +95,7 @@ ComponentBehaviorRegistry.register("keypad4x4_i2c", {
             panel._appendEditableField("Dirección I2C", component.properties.address ?? "0x20", (val) => {
                 component.properties.address = val;
                 panel.simulator.signalEngine.evaluateAll();
-            });
+            }, "text", panel.locked);
 
             const note = document.createElement("div");
             note.style.cssText = "font-size:12px; color:#888; margin: 8px 0 16px; line-height:1.5;";

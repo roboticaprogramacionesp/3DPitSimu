@@ -230,7 +230,7 @@ ComponentBehaviorRegistry.register("neopixel_ring", {
 
                 const graphic = component.element?.querySelector(".component-graphic");
                 if (graphic) panel.simulator.renderer.tagNeopixelRingElements(component, graphic);
-            }));
+            }, panel.locked));
 
             panel.content.appendChild(row);
 

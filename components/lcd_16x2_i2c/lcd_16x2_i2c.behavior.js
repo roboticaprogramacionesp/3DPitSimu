@@ -191,7 +191,7 @@ const lcdBehaviorI2c = {
             if (component.type === "lcd_16x2_i2c") {
                 panel._appendEditableField("Dirección I2C", component.properties.i2cAddress ?? "0x27", (val) => {
                     component.properties.i2cAddress = val;
-                });
+                }, "text", panel.locked);
             }
 
             panel._renderCommonProperties(component);

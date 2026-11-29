@@ -141,7 +141,7 @@ ComponentBehaviorRegistry.register("oled", {
             // pasás vos al construir tu objeto SSD1306 en Python.
             panel._appendEditableField("Dirección I2C", component.properties.i2cAddress ?? "0x3C", (val) => {
                 component.properties.i2cAddress = val;
-            });
+            }, "text", panel.locked);
 
             panel._renderCommonProperties(component);
 

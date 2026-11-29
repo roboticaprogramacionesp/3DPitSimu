@@ -75,7 +75,7 @@ ComponentBehaviorRegistry.register("esp32_wroom", {
                 }
                 p.macAddress = normalized;
                 macInput.value = normalized;
-            });
+            }, "text", panel.locked);
 
             const note = document.createElement("p");
             note.style.cssText = "font-size:11px; color:#888; margin: 4px 0 14px; line-height:1.4;";

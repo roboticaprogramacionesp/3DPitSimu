@@ -1104,6 +1104,13 @@ class PropertyPanel {
 
         this.content.innerHTML = "";
 
+        // Con la simulación corriendo, cambiar el color/tipo de
+        // conector o borrar un cable queda tan prohibido como mover un
+        // componente (ver el mismo criterio en _renderCommonProperties)
+        // -- reportado en vivo: se podía seguir recoloreando cables a
+        // mitad de una corrida.
+        const locked = this.locked;
+
         const title = document.createElement("h4");
         title.style.cssText = "margin-bottom: 12px; color: #fff;";
         title.textContent = "Cable";
@@ -1145,11 +1152,11 @@ class PropertyPanel {
 
         // ── Color (paleta automática + personalizado) ───────────────────
 
-        this._appendWireColorField(wire);
+        this._appendWireColorField(wire, locked);
 
         // ── Tipo de conector (para el circuito físico real) ─────────────
 
-        this._appendWireConnectorTypeField(wire);
+        this._appendWireConnectorTypeField(wire, locked);
 
         // ── Restaurar color automático ──────────────────────────────────
 
@@ -1157,6 +1164,7 @@ class PropertyPanel {
         autoBtn.className = "property-flip-btn";
         autoBtn.style.marginBottom = "12px";
         autoBtn.textContent = "↺ Restaurar color automático";
+        autoBtn.disabled = locked;
         autoBtn.addEventListener("click", () => {
 
             const pinFrom = this.simulator.wireManager.getPinDefinition(wire.from);
@@ -1192,6 +1200,7 @@ class PropertyPanel {
         const delBtn = document.createElement("button");
         delBtn.className = "property-delete-btn";
         delBtn.textContent = "Borrar cable";
+        delBtn.disabled = locked;
         delBtn.addEventListener("click", () => {
 
             this.simulator.wireManager.removeWire(wire.id);
@@ -1219,7 +1228,7 @@ class PropertyPanel {
     // Paleta de colores del cable: las categorías automáticas
     // (GND, VCC, I2C, etc.) + la paleta clásica de WireManager.COLORS,
     // más un selector personalizado -- igual que con el LED.
-    _appendWireColorField(wire) {
+    _appendWireColorField(wire, locked = false) {
 
         const wrap = document.createElement("div");
         wrap.style.cssText = "margin-bottom: 12px;";
@@ -1252,6 +1261,7 @@ class PropertyPanel {
             btn.className = "led-swatch";
             btn.style.background = color;
             btn.title = color;
+            btn.disabled = locked;
 
             if (Utils.normalizeHex(wire.color) === Utils.normalizeHex(color)) {
                 btn.classList.add("active");
@@ -1297,6 +1307,7 @@ class PropertyPanel {
         customPicker.className = "led-swatch-custom";
         customPicker.value = wire.color;
         customPicker.title = "Color personalizado";
+        customPicker.disabled = locked;
 
         let colorBeforeCustomEdit = wire.color;
 
@@ -1343,7 +1354,7 @@ class PropertyPanel {
     // razonable (ver WireManager.defaultConnectorType), pero el
     // usuario es quien mejor sabe qué conectores tiene a mano, así que
     // acá lo puede cambiar libremente.
-    _appendWireConnectorTypeField(wire) {
+    _appendWireConnectorTypeField(wire, locked = false) {
 
         const wrap = document.createElement("div");
         wrap.style.cssText = "margin-bottom: 12px;";
@@ -1355,6 +1366,7 @@ class PropertyPanel {
 
         const select = document.createElement("select");
         select.className = "property-select";
+        select.disabled = locked;
 
         WireManager.CONNECTOR_TYPES.forEach((type) => {
             const opt = document.createElement("option");

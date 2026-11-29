@@ -132,7 +132,7 @@ ComponentBehaviorRegistry.register("mpu6050", {
             panel._appendEditableField("Dirección I2C", p.i2cAddress ?? "0x68", (val) => {
                 p.i2cAddress = val;
                 panel.simulator.signalEngine._notifyMpuToFirmware(component);
-            });
+            }, "text", panel.locked);
 
             panel._renderCommonProperties(component);
 

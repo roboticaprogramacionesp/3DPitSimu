@@ -183,13 +183,13 @@ ComponentBehaviorRegistry.register("neopixel_matrix", {
                 const cols = Math.max(1, Math.min(64, Math.round(val) || 1));
                 component.properties.cols = cols;
                 rebuildGrid();
-            }));
+            }, panel.locked));
 
             sizeRow.appendChild(panel._makeNumberField("Filas", component.properties.rows, (val) => {
                 const rows = Math.max(1, Math.min(64, Math.round(val) || 1));
                 component.properties.rows = rows;
                 rebuildGrid();
-            }));
+            }, panel.locked));
 
             panel.content.appendChild(sizeRow);
 

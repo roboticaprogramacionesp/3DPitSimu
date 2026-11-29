@@ -72,7 +72,7 @@ ComponentBehaviorRegistry.register("bh1750", {
             panel._appendEditableField("Dirección I2C", p.i2cAddress ?? "0x23", (val) => {
                 p.i2cAddress = val;
                 panel.simulator.signalEngine._notifyBh1750ToFirmware(component);
-            });
+            }, "text", panel.locked);
 
             panel._renderCommonProperties(component);
 
