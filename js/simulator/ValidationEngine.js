@@ -140,8 +140,17 @@ class ValidationEngine {
         // nunca invalida el circuito -- solo avisa, la simulación
         // sigue funcionando igual (ver SignalEngine.getVoltageWarnings).
         if (this.simulator.signalEngine?.getVoltageWarnings) {
+            // Un mismo cable en conflicto se detecta DOS VECES (una vez
+            // por cada componente que lo tiene) -- de-duplicar por
+            // pairKey para no mostrar el mismo aviso dos veces, una por
+            // cada lado (reportado en vivo con el Anillo de NeoPixel:
+            // aparecía "ESP32 (3V3): conectado a 5V..." Y "Anillo (VCC):
+            // conectado a 3.3V..." para el MISMO cable).
+            const seenVoltagePairs = new Set();
             for (const comp of this.simulator.componentManager.getAll()) {
-                this.simulator.signalEngine.getVoltageWarnings(comp).forEach((message) => {
+                this.simulator.signalEngine.getVoltageWarnings(comp).forEach(({ message, pairKey }) => {
+                    if (seenVoltagePairs.has(pairKey)) return;
+                    seenVoltagePairs.add(pairKey);
                     warnings.push({ message, componentIds: [comp.id] });
                 });
             }

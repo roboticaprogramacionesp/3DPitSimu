@@ -3054,9 +3054,20 @@ class SignalEngine {
           const compName = component.name || component.type;
           const pinName = pin.name || pin.id;
           const sourceName = otherComponent.name || otherComponent.type;
-          warnings.push(
-            `${compName} (${pinName}): conectado a ${supplied}V en ${sourceName}, pero espera ${required}V`,
-          );
+          // pairKey: mismo par de pines sin importar desde cuál lado se
+          // mira -- este mismo cable se detecta DOS VECES (una vez al
+          // revisar este componente, otra vez al revisar el otro), así
+          // que el llamador (ValidationEngine) lo usa para mostrar el
+          // aviso una sola vez en vez de dos mensajes redundantes para
+          // el mismo conflicto (reportado en vivo: "Anillo de NeoPixel"
+          // avisaba lo mismo que "ESP32", solo que al revés).
+          const keyA = `${component.id}:${pin.id}`;
+          const keyB = `${cId}:${pId}`;
+          const pairKey = [keyA, keyB].sort().join("|");
+          warnings.push({
+            message: `${compName} (${pinName}): conectado a ${supplied}V en ${sourceName}, pero espera ${required}V`,
+            pairKey,
+          });
         }
       }
     });
