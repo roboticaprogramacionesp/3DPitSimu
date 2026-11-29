@@ -914,13 +914,13 @@ class TutorialManager {
                 },
                 {
                     title: "Paso 5 — Conecta la alimentación",
-                    text: "Conecta un pin de 3V3 de la ESP32 al VCC de la matriz.",
+                    text: "Conecta un pin de 5V de la ESP32 al VCC de la matriz -- el MAX7219 necesita 5V de verdad (no 3V3) para que los LEDs enciendan con el brillo correcto en una placa real.",
                     highlight: (tm) => tm.highlightPins([
-                        { type: "esp32_wroom", match: (p) => p.id === "3v3" },
+                        { type: "esp32_wroom", match: (p) => p.id === "5v_1" || p.id === "5v_2" },
                         { type: "max7219", match: (p) => p.id === "vcc" },
                     ]),
                     isDone: (tm) => tm.hasWireBetween(
-                        (pin) => pin.id === "3v3",
+                        (pin) => pin.id === "5v_1" || pin.id === "5v_2",
                         (comp, pin) => comp.type === "max7219" && pin.id === "vcc",
                     ),
                 },
@@ -3371,13 +3371,13 @@ class TutorialManager {
                 },
                 {
                     title: "Paso 5 — Conecta la alimentación",
-                    text: "Conecta un pin de 3V3 de la ESP32 al VCC del LCD.",
+                    text: "Conecta un pin de 5V de la ESP32 al VCC del LCD -- el LCD con su luz de fondo necesita 5V de verdad (no 3V3) en una placa real.",
                     highlight: (tm) => tm.highlightPins([
-                        { type: "esp32_wroom", match: (p) => p.id === "3v3" },
+                        { type: "esp32_wroom", match: (p) => p.id === "5v_1" || p.id === "5v_2" },
                         { type: "lcd_16x2_i2c", match: (p) => p.id === "vcc" },
                     ]),
                     isDone: (tm) => tm.hasWireBetween(
-                        (pin) => pin.id === "3v3",
+                        (pin) => pin.id === "5v_1" || pin.id === "5v_2",
                         (comp, pin) => comp.type === "lcd_16x2_i2c" && pin.id === "vcc",
                     ),
                 },
@@ -3469,14 +3469,14 @@ class TutorialManager {
                     ),
                 },
                 {
-                    title: "Paso 5 — Conecta VDD (3V3)",
-                    text: "Conecta VDD del LCD a un pin 3V3 de la ESP32.",
+                    title: "Paso 5 — Conecta VDD (5V)",
+                    text: "Conecta VDD del LCD a un pin 5V de la ESP32 -- el LCD necesita 5V de verdad (no 3V3) en una placa real.",
                     highlight: (tm) => tm.highlightPins([
-                        { type: "esp32_wroom", match: (p) => p.id === "3v3" },
+                        { type: "esp32_wroom", match: (p) => p.id === "5v_1" || p.id === "5v_2" },
                         { type: "lcd16x2", match: (p) => p.id === "vdd" },
                     ]),
                     isDone: (tm) => tm.hasWireBetween(
-                        (pin) => pin.id === "3v3",
+                        (pin) => pin.id === "5v_1" || pin.id === "5v_2",
                         (comp, pin) => comp.type === "lcd16x2" && pin.id === "vdd",
                     ),
                 },
@@ -3499,14 +3499,14 @@ class TutorialManager {
                     isDone: (tm) => tm.hasComponent("resistencia"),
                 },
                 {
-                    title: "Paso 8 — Conecta 3V3 a la resistencia",
-                    text: "Conecta un pin 3V3 de la ESP32 a cualquiera de los dos terminales de la resistencia -- no importa cuál, no tiene polaridad.",
+                    title: "Paso 8 — Conecta 5V a la resistencia",
+                    text: "Conecta un pin 5V de la ESP32 a cualquiera de los dos terminales de la resistencia -- no importa cuál, no tiene polaridad. La luz de fondo (pin A) también necesita 5V, no 3V3.",
                     highlight: (tm) => tm.highlightPins([
-                        { type: "esp32_wroom", match: (p) => p.id === "3v3" },
+                        { type: "esp32_wroom", match: (p) => p.id === "5v_1" || p.id === "5v_2" },
                         { type: "resistencia", match: () => true },
                     ]),
                     isDone: (tm) => tm.hasWireBetweenComponents(
-                        (comp, pin) => comp.type === "esp32_wroom" && pin.id === "3v3",
+                        (comp, pin) => comp.type === "esp32_wroom" && (pin.id === "5v_1" || pin.id === "5v_2"),
                         (comp) => comp.type === "resistencia",
                     ),
                 },

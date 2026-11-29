@@ -74,7 +74,7 @@
       "id": "wire_tc9yost",
       "from": {
         "componentId": "esp32_wroom_h3vlkhf",
-        "pinId": "3v3"
+        "pinId": "5v_1"
       },
       "to": {
         "componentId": "max7219_qficupy",

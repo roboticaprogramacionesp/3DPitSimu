@@ -198,7 +198,7 @@
       },
       "to": {
         "componentId": "esp32_wroom_i2ckey1",
-        "pinId": "3v3"
+        "pinId": "5v_1"
       },
       "points": [
         {

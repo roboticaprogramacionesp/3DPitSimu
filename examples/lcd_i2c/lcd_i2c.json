@@ -77,7 +77,7 @@
       },
       "to": {
         "componentId": "esp32_wroom_6xexifh",
-        "pinId": "3v3"
+        "pinId": "5v_1"
       },
       "points": [],
       "color": "#ff5252",
